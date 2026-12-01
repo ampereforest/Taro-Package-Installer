@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="coui_sheet_bg">#FF222224</color>
+    <color name="coui_title_text">#F2FFFFFF</color>
+    <color name="coui_subtitle_text">#FF9E9EA3</color>
+    <color name="coui_pill_bg">#FF323236</color>
+    <color name="coui_pill_bg_pressed">#FF424247</color>
+    <color name="coui_pill_text">#F2FFFFFF</color>
+    <color name="coui_accent">#FF1A8CFF</color>
+    <color name="coui_progress_track">#FF38383D</color>
+    <color name="coui_danger_text">#FFFF5C67</color>
+</resources>

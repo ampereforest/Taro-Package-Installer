@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Package installer</string>
+    <string name="install_prompt">Do you want to install this app?</string>
+    <string name="update_prompt">Do you want to update this app?</string>
+    <string name="uninstall_prompt">Do you want to uninstall this app?</string>
+    <string name="unarchive_prompt">Restore this archived app?</string>
+    <string name="parsing_prompt">Preparing package…</string>
+    <string name="installing_prompt">Installing…</string>
+    <string name="uninstalling_prompt">Uninstalling…</string>
+    <string name="install_done_prompt">App installed</string>
+    <string name="update_done_prompt">App updated</string>
+    <string name="uninstall_done_prompt">App uninstalled</string>
+    <string name="install_failed_generic">App not installed</string>
+    <string name="uninstall_failed_generic">App not uninstalled</string>
+    <string name="parse_failed_prompt">There was a problem parsing the package</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_install">Install</string>
+    <string name="btn_update">Update</string>
+    <string name="btn_uninstall">Uninstall</string>
+    <string name="btn_done">Done</string>
+    <string name="btn_open">Open</string>
+    <string name="btn_ok">OK</string>
+</resources>
