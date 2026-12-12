@@ -130,7 +130,7 @@ public final class PackageArchiveParser {
         if (!cacheDir.exists() && !cacheDir.mkdirs()) {
             throw new IOException("Failed to create cache dir");
         }
-        File out = File.createTempFile("pkg_", ".bin", cacheDir);
+        File out = File.createTempFile("pkg_", ".apk", cacheDir);
         ContentResolver cr = context.getContentResolver();
         try (InputStream in = cr.openInputStream(uri);
              FileOutputStream fos = new FileOutputStream(out)) {
@@ -154,7 +154,12 @@ public final class PackageArchiveParser {
             Context context, File archiveFile, boolean deleteStaged, String fallbackName) throws IOException {
         PackageManager pm = context.getPackageManager();
         try (ZipFile zip = new ZipFile(archiveFile)) {
-            boolean hasManifest = zip.getEntry("AndroidManifest.xml") != null;
+            // If the archive itself has a root AndroidManifest.xml, it is a standalone APK.
+            // Never scan or extract embedded *.apk assets (e.g. canary or plugin APKs inside assets/).
+            if (zip.getEntry("AndroidManifest.xml") != null) {
+                return parseSingleApk(context, pm, archiveFile, deleteStaged, fallbackName);
+            }
+
             List<ZipEntry> nestedApks = new ArrayList<>();
             ZipEntry infoJsonEntry = null;
             ZipEntry manifestJsonEntry = null;
@@ -167,7 +172,8 @@ public final class PackageArchiveParser {
                 String name = e.getName();
                 if (name.startsWith("__MACOSX/") || name.contains("../")) continue;
                 String lower = name.toLowerCase(Locale.US);
-                if (lower.endsWith(".apk")) {
+                if (lower.startsWith("meta-inf/")) continue;
+                if (lower.endsWith(".apk") && e.getSize() != 0) {
                     nestedApks.add(e);
                 } else if (lower.equals("info.json")) {
                     infoJsonEntry = e;
@@ -176,10 +182,6 @@ public final class PackageArchiveParser {
                 } else if (lower.equals("icon.png")) {
                     iconPngEntry = e;
                 }
-            }
-
-            if (hasManifest && nestedApks.isEmpty()) {
-                return parseSingleApk(context, pm, archiveFile, deleteStaged, fallbackName);
             }
 
             if (!nestedApks.isEmpty()) {

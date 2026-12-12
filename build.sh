@@ -47,13 +47,14 @@ mapfile -t CLASS_FILES < <(find "$OBJ_DIR" -name "*.class" | sort)
   "${CLASS_FILES[@]}"
 
 cp "$BUILD_DIR/base_res.apk" "$BUILD_DIR/unsigned.apk"
-(cd "$BUILD_DIR" && zip -q -j "$BUILD_DIR/unsigned.apk" "$BUILD_DIR/classes.dex")
+(cd "$BUILD_DIR" && zip -0 -q -j "$BUILD_DIR/unsigned.apk" "$BUILD_DIR/classes.dex")
 
 echo "[5/5] Aligning (16 KB) & signing with AOSP testkey (V1/V2/V3)..."
 "$BUILD_TOOLS/zipalign" -f -P 16 4 "$BUILD_DIR/unsigned.apk" "$BUILD_DIR/aligned.apk"
-"$BUILD_TOOLS/apksigner" sign \
+java -Xmx1024M -jar "$BUILD_TOOLS/lib/apksigner.jar" sign \
   --key "$KEY_PK8" \
   --cert "$KEY_CERT" \
+  --min-sdk-version 21 \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
   --v3-signing-enabled true \
@@ -62,6 +63,6 @@ echo "[5/5] Aligning (16 KB) & signing with AOSP testkey (V1/V2/V3)..."
   "$BUILD_DIR/aligned.apk"
 
 "$BUILD_TOOLS/zipalign" -c -P 16 4 "$OUT_DIR/PackageInstaller.apk"
-"$BUILD_TOOLS/apksigner" verify --min-sdk-version 21 --print-certs --verbose "$OUT_DIR/PackageInstaller.apk" | grep -E "Verified using|certificate SHA-256"
+java -Xmx1024M -jar "$BUILD_TOOLS/lib/apksigner.jar" verify --min-sdk-version 21 --print-certs --verbose "$OUT_DIR/PackageInstaller.apk" | grep -E "Verified using|certificate SHA-256"
 ls -lh "$OUT_DIR/PackageInstaller.apk"
 sha256sum "$OUT_DIR/PackageInstaller.apk"
